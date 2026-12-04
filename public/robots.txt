@@ -1,0 +1,3 @@
+# Leftover staging rule accidentally shipped to production
+User-agent: *
+Disallow: /
