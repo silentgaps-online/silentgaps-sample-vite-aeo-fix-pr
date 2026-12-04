@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "prerender": "node scripts/prerender.mjs",
+    "check:ai": "node scripts/check-ai-readiness.mjs",
+    "build": "vite build && npm run prerender && npm run check:ai",
     "preview": "vite preview"
   },
   "dependencies": {
