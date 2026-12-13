@@ -1,5 +1,6 @@
-# AcmeFlow — Search & AI Crawler Policy (Search vs. Training Bot Split)
-# Allow AI Search & Retrieval Bots explicitly
+# AcmeFlow Search & AI Crawler Policy (Search vs. Training Bot Split)
+
+# 1. Allow AI Search & Live Retrieval Bots explicitly
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -24,14 +25,18 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-# Model training scrapers controlled separately on purpose
+# 2. Gemini training + Gemini Apps live grounding control
+# Note: Blocking Google-Extended opts out of BOTH Gemini model training
+# AND Gemini Apps live grounding (standard Google Search is unaffected).
+# Leave Allow: / if you want Gemini Apps to cite your live pages.
+User-agent: Google-Extended
+Allow: /
+
+# 3. Pure model-training scrapers blocked separately on purpose
 User-agent: GPTBot
 Disallow: /
 
 User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 User-agent: *

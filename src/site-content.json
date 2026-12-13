@@ -1,0 +1,121 @@
+{
+  "brandName": "AcmeFlow",
+  "legalName": "AcmeFlow Inc.",
+  "author": "AcmeFlow Team",
+  "origin": "https://acmeflow.example",
+  "lastUpdated": "2026-12-13",
+  "lastUpdatedDisplay": "December 13, 2026",
+  "securityEmail": "security@acmeflow.example",
+  "sameAs": [
+    "https://github.com/acmeflow-example",
+    "https://www.linkedin.com/company/acmeflow-example"
+  ],
+  "pricing": [
+    {
+      "name": "Starter",
+      "price": 49,
+      "priceLabel": "$49/month",
+      "seats": "Up to 5 seats",
+      "runs": "10,000 automated runs",
+      "summary": "Up to 5 seats, 10,000 automated runs per month, HubSpot, Salesforce, Stripe, and Slack connectors, plus email support."
+    },
+    {
+      "name": "Growth",
+      "price": 149,
+      "priceLabel": "$149/month",
+      "seats": "Unlimited seats",
+      "runs": "100,000 runs + audit logs",
+      "summary": "Unlimited seats, 100,000 automated runs per month, role-based access control, webhook retries, and 30-day audit logs."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How much does AcmeFlow cost?",
+      "answer": "AcmeFlow offers two flat-rate plans: Starter at $49/month (up to 5 seats, 10,000 runs) and Growth at $149/month (unlimited seats, 100,000 runs, audit logs)."
+    },
+    {
+      "question": "Does AcmeFlow require engineering setup?",
+      "answer": "No. RevOps teams connect HubSpot, Salesforce, Stripe, and Slack via scoped OAuth in under 10 minutes without maintaining custom glue scripts."
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "title": "AcmeFlow | Workflow Automation for B2B RevOps Teams",
+      "description": "AcmeFlow is a workflow automation platform for B2B RevOps teams. Connect CRM, billing, and Slack in 10 minutes. Starter $49/mo, Growth $149/mo.",
+      "h1": "AcmeFlow: Workflow Automation for B2B RevOps Teams",
+      "lead": "AcmeFlow is a workflow automation platform for B2B RevOps teams. Connect HubSpot, Salesforce, Stripe, and Slack alerts in under 10 minutes without maintaining fragile glue scripts or hidden per-step surcharges.",
+      "bullets": [
+        "Starter ($49/month): Up to 5 seats, 10,000 automated workflow runs per month, native CRM and Slack connectors, and email support.",
+        "Growth ($149/month): Unlimited seats, 100,000 automated workflow runs per month, role-based access control, automatic retries, and 30-day audit logs.",
+        "Security: AES-256-GCM encryption at rest, TLS 1.3 in transit, scoped OAuth connectors, and automatic 30-day payload expiration.",
+        "Zero engineering bottleneck: RevOps leads build, test, and version lead-routing, invoice alerts, and renewal notifications directly in the browser."
+      ]
+    },
+    {
+      "route": "/about",
+      "title": "About AcmeFlow | Team, Mission & Entity Profile",
+      "description": "Learn who builds AcmeFlow, how our RevOps workflow engine works, and where to verify official AcmeFlow product profiles and engineering updates.",
+      "h1": "About AcmeFlow Inc.",
+      "lead": "AcmeFlow Inc. builds predictable, flat-rate workflow automation software for B2B Revenue Operations teams that are tired of brittle webhook scripts and unpredictable per-task billing.",
+      "bullets": [
+        "Entity identity: AcmeFlow is operated by AcmeFlow Inc. with verified public profiles on GitHub (github.com/acmeflow-example) and LinkedIn (linkedin.com/company/acmeflow-example).",
+        "Core focus: Connecting CRM records (HubSpot and Salesforce), billing events (Stripe), and internal alerts (Slack) with deterministic retry queues and clear audit trails.",
+        "Operational philosophy: Every pricing tier, security boundary, and data retention window is published in open HTML so buyers and AI answer engines can verify facts directly.",
+        "Direct contact: Reach our engineering and security team at security@acmeflow.example for architecture questions, DPA requests, or workspace exports."
+      ]
+    },
+    {
+      "route": "/pricing",
+      "title": "Pricing | AcmeFlow Workflow Automation",
+      "description": "Flat-rate B2B workflow automation pricing: Starter $49/mo (5 seats, 10k runs) and Growth $149/mo (unlimited seats, 100k runs, audit logs).",
+      "h1": "Transparent Flat-Rate Pricing",
+      "lead": "AcmeFlow uses predictable flat-rate monthly tiers with zero per-workflow surcharges and zero hidden connector upcharges. Both tiers include HubSpot, Salesforce, Stripe, and Slack integrations.",
+      "bullets": [
+        "Starter ($49/month): Up to 5 seats, 10,000 automated runs per month, all standard CRM, billing, and Slack connectors, and next-business-day email support.",
+        "Growth ($149/month): Unlimited seats, 100,000 automated runs per month, role-based workspace permissions, dead-letter replay queues, and 30-day exportable audit logs.",
+        "Predictable overages: Workspaces receive automated Slack and email warnings at 80% and 100% of monthly run capacity before any throttling occurs.",
+        "No annual lock-in: Upgrade, downgrade, or cancel before your next monthly billing date with full JSON export of all workflow definitions."
+      ]
+    },
+    {
+      "route": "/security",
+      "title": "Security & Data Handling | AcmeFlow",
+      "description": "How AcmeFlow protects RevOps workflow data: AES-256 encryption at rest, TLS 1.3 in transit, scoped OAuth tokens, and 30-day audit retention.",
+      "h1": "Security & Data Handling",
+      "lead": "AcmeFlow is engineered with least-privilege access so B2B RevOps teams can automate CRM, billing, and Slack workflows without exposing raw database credentials or storing customer records indefinitely.",
+      "bullets": [
+        "Encryption: TLS 1.3 for all data in transit and AES-256-GCM encryption at rest for OAuth refresh tokens, webhook secrets, and execution metadata.",
+        "Least-privilege connectors: Scoped OAuth grants can be audited and revoked in one click from HubSpot, Salesforce, Stripe, or Slack.",
+        "Short retention window: Raw webhook and execution payloads expire automatically after 30 days unless explicitly exported by workspace administrators.",
+        "Incident response and disclosure: Report security inquiries or request a signed DPA by emailing security@acmeflow.example."
+      ]
+    },
+    {
+      "route": "/privacy",
+      "title": "Privacy Policy | AcmeFlow",
+      "description": "How AcmeFlow Inc. collects, processes, retains, and deletes workspace account emails and automation run metadata without AI training.",
+      "h1": "Privacy Policy",
+      "lead": "AcmeFlow Inc. processes account emails, OAuth tokens, and automation metadata strictly to execute customer-configured workflows. We never sell workspace data and never use customer payloads to train third-party AI models.",
+      "bullets": [
+        "Data minimization: We store only the account identifiers, connector scopes, and 30-day execution logs required to run and debug your active workflows.",
+        "Deletion on demand: Workspace administrators can request immediate deletion of all workspace logs, configurations, and OAuth tokens by emailing security@acmeflow.example.",
+        "Zero third-party ad trackers: Marketing and application pages avoid cross-site behavioral ad pixels and never broker customer contact lists.",
+        "Subprocessors: Infrastructure and email delivery subprocessors are bound by strict data processing agreements and encrypted transport."
+      ]
+    },
+    {
+      "route": "/terms",
+      "title": "Terms of Service | AcmeFlow",
+      "description": "Monthly subscription terms, cancellation rights, data ownership, and transparent billing boundaries for AcmeFlow Inc. RevOps workspaces.",
+      "h1": "Terms of Service",
+      "lead": "AcmeFlow subscriptions renew monthly unless cancelled prior to the next billing date. Customers retain 100% ownership of all workflow configurations, execution logs, and connected CRM or billing data.",
+      "bullets": [
+        "Transparent pricing: All subscription charges match our public Pricing page (Starter $49/month, Growth $149/month) with zero hidden platform or onboarding fees.",
+        "Portability and cancellation: Cancel anytime directly from workspace billing settings with full export of workflow configurations and execution history.",
+        "Acceptable use: Workspaces may only automate authorized CRM, billing, and internal notification accounts owned or licensed by the customer.",
+        "Service availability: AcmeFlow maintains automated retry queues and status monitoring; support and billing inquiries are handled at security@acmeflow.example."
+      ]
+    }
+  ]
+}
