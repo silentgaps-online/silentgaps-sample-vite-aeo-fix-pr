@@ -1,36 +1,55 @@
 import React from "react";
+import siteContent from "./site-content.json";
 
+/**
+ * Renders directly from src/site-content.json, the exact same single source of truth
+ * used by scripts/prerender.mjs and verified by scripts/check-ai-readiness.mjs.
+ * Editing copy or pricing in src/site-content.json updates React UI, prerendered HTML,
+ * and JSON-LD together with zero drift.
+ */
 export function App() {
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const current = siteContent.routes.find((r) => r.route === pathname) ?? siteContent.routes[0];
+
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 860, margin: "0 auto", padding: "3rem 1.5rem" }}>
       <header>
-        <h1>AcmeFlow — Workflow Automation Software for B2B RevOps Teams</h1>
-        <p>
-          AcmeFlow is a workflow automation platform for B2B RevOps teams. Connect HubSpot, Salesforce, Stripe, and
-          Slack alerts in under 10 minutes without maintaining fragile glue scripts.
-        </p>
+        <h1>{current.h1}</h1>
+        <h2>TL;DR</h2>
+        <p>{current.lead}</p>
       </header>
-      <section id="pricing">
-        <h2>Transparent Flat-Rate Pricing</h2>
+      <section>
+        <h2>Key Details</h2>
         <ul>
-          <li>Starter — $49/month · Up to 5 seats · 10,000 automated runs</li>
-          <li>Growth — $149/month · Unlimited seats · 100,000 runs + audit logs</li>
+          {current.bullets.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       </section>
-      <section id="security">
-        <h2>Security &amp; Data Handling</h2>
-        <p>
-          OAuth credentials are encrypted with AES-256 at rest and TLS 1.3 in transit. See{" "}
-          <a href="/security">/security</a> for full posture details.
-        </p>
-      </section>
+      {(current.route === "/" || current.route === "/pricing") && (
+        <section id="pricing">
+          <h2>Transparent Flat-Rate Pricing</h2>
+          <ul>
+            {siteContent.pricing.map((tier) => (
+              <li key={tier.name}>
+                <strong>
+                  {tier.name} ({tier.priceLabel}):
+                </strong>{" "}
+                {tier.summary}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <footer>
         <p>
-          Last updated: <time datetime="2026-12-04">December 4, 2026</time>
+          By {siteContent.author} &middot; Last updated:{" "}
+          <time dateTime={siteContent.lastUpdated}>{siteContent.lastUpdatedDisplay}</time>
         </p>
         <p>
-          © 2026 AcmeFlow Inc. · <a href="/security">Security</a> · <a href="/privacy">Privacy</a> ·{" "}
-          <a href="/terms">Terms</a>
+          &copy; 2026 {siteContent.legalName} &middot; <a href="/">Home</a> &middot; <a href="/about">About</a>{" "}
+          &middot; <a href="/pricing">Pricing</a> &middot; <a href="/security">Security</a> &middot;{" "}
+          <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>
         </p>
       </footer>
     </main>

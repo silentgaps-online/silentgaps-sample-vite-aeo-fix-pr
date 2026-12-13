@@ -2,101 +2,147 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Lightweight build-time static route prerenderer.
- * Emits full, crawler-readable HTML for key buyer & AI routes into dist/
- * so ChatGPT (OAI-SearchBot), PerplexityBot, and Claude-SearchBot never see
- * an empty <div id="root"></div> shell.
+ * Zero-Drift Build-Time Static Route Prerenderer.
+ * Reads directly from src/site-content.json (the same single source of truth imported by src/App.tsx)
+ * so future Cursor, Bolt, or Lovable edits never cause prerendered HTML or JSON-LD to drift
+ * from the live React UI.
  */
-const ORIGIN = "https://acmeflow.example";
-const DIST_DIR = path.resolve(process.cwd(), "dist");
-const SOURCE_HTML_PATH = fs.existsSync(path.join(DIST_DIR, "index.html"))
-  ? path.join(DIST_DIR, "index.html")
-  : path.resolve(process.cwd(), "index.html");
+const ROOT = process.cwd();
+const CONTENT_PATH = path.join(ROOT, "src", "site-content.json");
+const DIST_DIR = path.join(ROOT, "dist");
+const SOURCE_HTML_PATH = path.join(ROOT, "index.html");
 
-const ROUTES = [
-  {
-    route: "/pricing",
-    title: "Pricing — AcmeFlow (Workflow Automation for B2B RevOps Teams)",
-    description:
-      "Flat-rate B2B workflow automation pricing: Starter $49/mo (5 seats, 10k runs) and Growth $149/mo (unlimited seats, 100k runs, audit logs).",
-    h1: "Transparent Flat-Rate Pricing",
-    body: `<p>AcmeFlow uses predictable flat-rate tiers with zero per-workflow surcharges. Both tiers include HubSpot, Salesforce, Stripe, and Slack connectors.</p>
-    <ul>
-      <li><strong>Starter — $49/month:</strong> Up to 5 seats, 10,000 automated runs per month, email support.</li>
-      <li><strong>Growth — $149/month:</strong> Unlimited seats, 100,000 automated runs per month, role-based access, and audit logs.</li>
-    </ul>
-    <p>Questions about enterprise volume or security questionnaires? Review our <a href="/security">Security posture</a> or read our <a href="/terms">Terms of Service</a>.</p>`,
-  },
-  {
-    route: "/security",
-    title: "Security & Data Handling — AcmeFlow",
-    description:
-      "How AcmeFlow protects RevOps workflow data: AES-256 encryption at rest, TLS 1.3 in transit, scoped OAuth tokens, and 30-day audit retention.",
-    h1: "Security & Data Handling",
-    body: `<p>AcmeFlow is engineered with least-privilege access so RevOps teams can automate CRM and billing workflows without exposing raw database credentials.</p>
-    <ul>
-      <li><strong>Encryption:</strong> TLS 1.3 in transit; AES-256-GCM at rest for OAuth tokens and run metadata.</li>
-      <li><strong>Least-Privilege Connectors:</strong> Scoped OAuth grants revocable in one click from HubSpot, Salesforce, Stripe, or Slack.</li>
-      <li><strong>Retention:</strong> Execution payloads expire automatically after 30 days unless exported by workspace admins.</li>
-    </ul>`,
-  },
-  {
-    route: "/privacy",
-    title: "Privacy Policy — AcmeFlow",
-    description: "How AcmeFlow collects, processes, and deletes workspace account and automation run data.",
-    h1: "Privacy Policy",
-    body: `<p>AcmeFlow Inc. processes account emails and automation metadata strictly to execute customer-configured workflows. We never sell workspace data or use customer payloads to train third-party AI models.</p>
-    <p>Workspace admins can request immediate deletion of all workspace logs and OAuth tokens by emailing security@acmeflow.example.</p>`,
-  },
-  {
-    route: "/terms",
-    title: "Terms of Service — AcmeFlow",
-    description: "Subscription terms, billing cadence, and service boundaries for AcmeFlow Inc.",
-    h1: "Terms of Service",
-    body: `<p>AcmeFlow subscriptions renew monthly unless cancelled prior to the next billing date. Customers retain 100% ownership of all workflow configurations, logs, and CRM data.</p>
-    <p>All pricing matches our public <a href="/pricing">Pricing page</a> ($49/month Starter, $149/month Growth) with zero hidden platform fees.</p>`,
-  },
-];
-
+const siteContent = JSON.parse(fs.readFileSync(CONTENT_PATH, "utf8"));
 const template = fs.readFileSync(SOURCE_HTML_PATH, "utf8");
 fs.mkdirSync(DIST_DIR, { recursive: true });
-fs.writeFileSync(path.join(DIST_DIR, "index.html"), template, "utf8");
 
-for (const page of ROUTES) {
-  const canonical = `${ORIGIN}${page.route}`;
-  let html = template
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${page.title}</title>`)
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildJsonLd(site) {
+  const graph = [
+    {
+      "@type": "Organization",
+      "@id": `${site.origin}/#organization`,
+      name: site.brandName,
+      url: site.origin,
+      sameAs: site.sameAs,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: site.brandName,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      dateModified: site.lastUpdated,
+      offers: site.pricing.map((tier) => ({
+        "@type": "Offer",
+        name: tier.name,
+        price: String(tier.price),
+        priceCurrency: "USD",
+      })),
+    },
+  ];
+
+  if (Array.isArray(site.faqs) && site.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: site.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  return JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@graph": graph,
+    },
+    null,
+    2,
+  );
+}
+
+const syncedJsonLd = buildJsonLd(siteContent);
+
+for (const page of siteContent.routes) {
+  const canonical = page.route === "/" ? `${siteContent.origin}/` : `${siteContent.origin}${page.route}`;
+  const bulletsHtml = page.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("\n          ");
+  const pricingSection =
+    page.route === "/" || page.route === "/pricing"
+      ? `\n        <section id="pricing">
+          <h2>Transparent Flat-Rate Pricing</h2>
+          <ul>
+            ${siteContent.pricing
+              .map(
+                (t) =>
+                  `<li><strong>${escapeHtml(t.name)} (${escapeHtml(t.priceLabel)}):</strong> ${escapeHtml(t.summary)}</li>`,
+              )
+              .join("\n            ")}
+          </ul>
+        </section>`
+      : "";
+
+  const html = template
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/i,
-      `<meta name="description" content="${page.description}" />`,
+      `<meta name="description" content="${escapeHtml(page.description)}" />`,
     )
     .replace(
-      /<link\s+rel="canonical"[^>]*>/i,
-      `<link rel="canonical" href="${canonical}" />`,
+      /<meta\s+name="author"[\s\S]*?\/>/i,
+      `<meta name="author" content="${escapeHtml(siteContent.author)}" />`,
     )
+    .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`)
+    .replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeHtml(page.title)}" />`)
     .replace(
-      /<meta\s+property="og:title"[^>]*>/i,
-      `<meta property="og:title" content="${page.title}" />`,
+      /<meta\s+property="og:description"[\s\S]*?\/>/i,
+      `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
     )
+    .replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${escapeHtml(canonical)}" />`)
     .replace(
-      /<meta\s+property="og:url"[^>]*>/i,
-      `<meta property="og:url" content="${canonical}" />`,
+      /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+      `<script type="application/ld+json">\n${syncedJsonLd}\n    </script>`,
     )
     .replace(
       /<main>[\s\S]*?<\/main>/i,
       `<main>
-        <header><h1>${page.h1}</h1></header>
-        <section>${page.body}</section>
+        <header>
+          <h1>${escapeHtml(page.h1)}</h1>
+          <h2>TL;DR</h2>
+          <p>${escapeHtml(page.lead)}</p>
+        </header>
+        <section>
+          <h2>Key Details</h2>
+          <ul>
+          ${bulletsHtml}
+          </ul>
+        </section>${pricingSection}
         <footer>
-          <p>Last updated: <time datetime="2026-12-04">December 4, 2026</time></p>
-          <p>&copy; 2026 AcmeFlow Inc. &middot; <a href="/">Home</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/security">Security</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+          <p>By ${escapeHtml(siteContent.author)} &middot; Last updated: <time datetime="${escapeHtml(siteContent.lastUpdated)}">${escapeHtml(siteContent.lastUpdatedDisplay)}</time></p>
+          <p>&copy; 2026 ${escapeHtml(siteContent.legalName)} &middot; <a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/security">Security</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
         </footer>
       </main>`,
     );
 
-  const outDir = path.join(DIST_DIR, page.route.replace(/^\//, ""));
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  if (page.route === "/") {
+    fs.writeFileSync(path.join(DIST_DIR, "index.html"), html, "utf8");
+  } else {
+    const outDir = path.join(DIST_DIR, page.route.replace(/^\//, ""));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  }
 }
 
-console.log(`Prerendered ${ROUTES.length + 1} static HTML routes into ${DIST_DIR}`);
+console.log(
+  `[SilentGaps Prerender] Emitted ${siteContent.routes.length} zero-drift static routes from src/site-content.json.`,
+);
